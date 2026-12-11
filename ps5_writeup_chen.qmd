@@ -1,7 +1,17 @@
 ---
-title: "Untitled"
-format: html
+title: "Problem Set 5"
+author: "Peng Chen"
+date: today
+format:
+  html:
+    toc: true
+    embed-resources: true
+execute:
+  warning: false
+  message: false
 ---
+**GitHub repo:** <https://github.com/perry-pezza/ec522_ps5_chen>
+
 ```{r}
 library(tidyverse)
 library(fpp3)
@@ -11,6 +21,8 @@ library(xgboost)
 library(fredr)
 library(pROC)
 ```
+
+# Penalized Regression
 
 ## 2.1 The data
 
@@ -83,21 +95,7 @@ When λ is very small, the regularization becomes weak, allowing the models to f
 
 Therefore, an intermediate value of λ provides a better balance between underfitting and overfitting, resulting in a lower validation RMSE.
 
-## 2.3 Select Lasso
-
-```{r}
-first <- fm_u$date < as.Date("1989-12-01")
-b <- coef(glmnet(X[first, ], y[first], alpha = 1, lambda = grid), s = lam_lasso)
-
-kept <- tibble(series = rownames(b), beta = b[, 1]) |>
-  filter(series != "(Intercept)", beta != 0) |>
-  arrange(desc(abs(beta)))
-
-kept
-nrow(kept)
-```
-
-### 2.3 Which Variables Does the Lasso Select?
+## 2.3 Which Variables Does the Lasso Select?
 
 First, I estimate the Lasso model using the training and validation samples together (1960–1989), with the optimal lambda selected in Section 2.2.
 
@@ -140,6 +138,7 @@ The positive coefficient for CUSR0000SAS is less straightforward to interpret, b
 UNRATE itself is not among the five predictors with the largest coefficients. In fact, it is not among the 19 variables selected by the Lasso model.
 
 ## 2.4 The horse race
+
 ### 2.4a
 
 ```{r}
@@ -186,6 +185,7 @@ The DM test statistic is 3.8003, with a p-value of 0.0001697. Since the p-value 
 Combined with the RMSE results in Section 2.4a, this suggests that Lasso forecasts significantly better than the AR(1) model.
 
 ### 2.4c Plot
+
 ```{r}
 plot(
   fm_u$date[origins],
@@ -240,6 +240,8 @@ penalized_race("HOUST")
 The Lasso performs slightly better than AR(1), while Ridge performs considerably worse for housing starts. The RMSE is 0.0761 for Lasso, 0.0765 for AR(1), and 0.102 for Ridge.
 
 Housing starts is a sparse prediction problem because its own current value is a very strong predictor of next month's value. Ridge shrinks the coefficients of all predictors, including this important predictor, which can reduce its predictive power. In contrast, Lasso can retain the important predictor while setting the coefficients of less useful predictors to zero. AR(1) also performs well because it directly uses the previous value of housing starts. Therefore, Lasso and AR(1) outperform Ridge in this case.
+
+# Peak Electricity Demand
 
 ## 3.1a Data preparation
 
@@ -296,6 +298,7 @@ xgb_grid <- arrange(xgb_grid, val_rmse)
 xgb_grid
 best <- xgb_grid[1, ]
 ```
+
 ### 3.2 Tune Boosting on a Validation Sample
 
 I trained the boosting model using the 2012 data and evaluated its performance on the 2013 validation sample. I tested 12 combinations of tuning parameters, including three tree depths (2, 4, and 6), two learning rates (0.05 and 0.3), and two numbers of trees (100 and 500).
@@ -305,7 +308,9 @@ The best combination was a tree depth of 2, a learning rate of 0.3, and 100 tree
 The results suggest that deeper trees perform worse than shallow trees in this exercise. The minimum validation RMSE increases from 0.315 for depth 2 to 0.342 for depth 4 and 0.363 for depth 6. This suggests that deeper trees may overfit the training data and perform less accurately on the validation sample.
 
 ## 3.3. The Horse Race
+
 ### 3.3a
+
 ```{r}
 test_dates <- elec$Date[year(elec$Date) == 2014]
 refit_dates <- test_dates[seq(1, length(test_dates), by = 28)]
@@ -389,3 +394,129 @@ Quadratic regression is now the best overall model, with the lowest RMSE and MAE
 
 This suggests that feature engineering can be more important than choosing a more complex model. A simpler model with better features can outperform a more sophisticated model.
 
+# Forecasting Recessions
+
+### 4.1a. The Data
+
+```{r}
+rec_raw <- read_csv("data/recession_data.csv", show_col_types = FALSE)
+```
+
+### 4.2 The Horse Race at Horizon
+
+```{r}
+rec_race <- function(h) {
+  d <- rec_raw |>
+    mutate(term = GS10 - TB3MS,                    # term spread
+           dunemp = UNRATE - lag(UNRATE, 3),       # 3-month change in unemployment
+           rec_h = lead(USREC, h)) |>              # recession h months later
+    filter(date >= as.Date("1954-01-01"),
+           date <= as.Date("2024-12-01") - months(h))
+  first <- which(d$date == as.Date("1979-12-01"))
+  out <- NULL
+  for (o in first:nrow(d)) {
+    train <- d[1:(o - h), ]                        # outcomes known by month o
+    m_term <- glm(rec_h ~ term, family = binomial, data = train)
+    m_unemp <- glm(rec_h ~ dunemp, family = binomial, data = train)
+    m_both <- glm(rec_h ~ term + dunemp, family = binomial, data = train)
+    m_rf <- ranger(factor(rec_h) ~ term + dunemp, data = train,
+                   probability = TRUE, num.trees = 500)
+    out <- bind_rows(out, tibble(
+      origin = d$date[o],
+      target = d$date[o] + months(h),
+      y = d$rec_h[o],
+      bench = mean(train$rec_h),
+      logit_term = predict(m_term, d[o, ], type = "response"),
+      logit_unemp = predict(m_unemp, d[o, ], type = "response"),
+      logit_both = predict(m_both, d[o, ], type = "response"),
+      forest = predict(m_rf, d[o, ])$predictions[, "1"]))
+  }
+  out
+}
+```
+
+```{r}
+rec_fc_3 <- readRDS("results/rec_fc_3.rds")
+rec_fc_12 <- readRDS("results/rec_fc_12.rds")
+```
+
+## 4.3. Brier Scores and AUC
+
+```{r}
+score <- function(fc) {
+  fc |>
+    pivot_longer(bench:forest, names_to = "Model", values_to = "p") |>
+    group_by(Model) |>
+    summarise(Brier = mean((y - p)^2),
+              AUC = as.numeric(auc(y, p, quiet = TRUE)))
+}
+score(rec_fc_3)
+score(rec_fc_12)
+```
+
+At h = 3, the change in unemployment is the best predictor, with a Brier score of 0.0819 and an AUC of 0.884. At h = 12, the term spread is the best predictor, with a Brier score of 0.0843 and an AUC of 0.815.
+
+Neither individual predictor beats the benchmark's Brier score at both horizons. However, the logit model with both predictors does.
+
+The change in unemployment is more useful for short-term forecasting because rising unemployment reflects current economic weakness. The term spread is more useful for long-term forecasting because it reflects expectations about future economic conditions and can provide an early warning of a recession.
+
+### 4.3b 
+
+```{r}
+rec_raw |>
+  filter(date >= as.Date("1954-01-01"),
+         date <= as.Date("2024-12-01")) |>
+  summarise(n_recessions = sum(USREC == 1 &
+                               lag(USREC, default = 0) == 0))
+```
+
+Random forest performs worse than the best logit model at both horizons. At h = 12, its Brier score is even higher than that of the benchmark.
+
+Although the sample covers many decades, it contains only 11 recession episodes. This limits the ability of a flexible machine learning model to learn reliable patterns and increases the risk of overfitting. Simpler logit models may therefore generalize better.
+
+### 4.4a A Closer Look at the Short Horizon
+
+```{r}
+rec_fc_3 |>
+  ggplot(aes(target)) +
+  geom_area(aes(y = y), fill = "grey85") +
+  geom_line(aes(y = logit_unemp), color = "#D55E00") +
+  labs(title = "Probability of Recession in Three Months, Logit with Unemployment Change",
+       x = "Month being forecast", y = "Probability") +
+  theme_minimal()
+```
+The forecast probability mostly rises after a recession has already begun rather than providing an early warning. This is because unemployment tends to increase when economic conditions have already deteriorated.
+
+For policymakers, this means that the model may be useful for detecting an ongoing recession but less useful for preventing one. By the time the predicted probability becomes high, it may already be too late to prevent the recession. Policymakers should also consider leading indicators such as the term spread.
+
+### 4.4b 
+
+```{r}
+roc_3 <- roc(rec_fc_3$y, rec_fc_3$logit_unemp, quiet = TRUE)
+plot(roc_3, legacy.axes = TRUE)
+
+rec_fc_3 |>
+  mutate(bin = cut(logit_unemp, c(0, 0.1, 0.2, 0.4, 1))) |>
+  group_by(bin) |>
+  summarise(months = n(),
+            avg_forecast = mean(logit_unemp),
+            share_recession = mean(y))
+```
+
+The forecasts are not perfectly calibrated. The model overestimates recession probabilities in the 0–10%, 10–20%, and 40–100% groups, while it underestimates probabilities in the 20–40% group. The 10–20% group is the best calibrated.
+
+Although the ROC curve and the AUC of 0.884 indicate good discrimination, the predicted probabilities do not always match the actual recession frequencies. This shows that good discrimination does not necessarily imply good calibration.
+
+### 4.4c 
+
+```{r}
+rec_fc_3 |>
+  summarise(TPR = mean(logit_unemp[y == 1] > 0.25),
+            FPR = mean(logit_unemp[y == 0] > 0.25))
+```
+
+At the 25% threshold, the true positive rate is 49.1%, meaning that the manufacturer correctly cuts production in advance of 49.1% of actual recession months. The false positive rate is 5.82%, meaning that the manufacturer unnecessarily cuts production in advance of 5.82% of non-recession months.
+
+If a missed recession is much more costly than a false alarm, the manufacturer should lower the threshold. This would help detect more recession months and reduce false negatives, although it may increase false positives.
+
+# Reflection
