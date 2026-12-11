@@ -1,0 +1,391 @@
+---
+title: "Untitled"
+format: html
+---
+```{r}
+library(tidyverse)
+library(fpp3)
+library(glmnet)
+library(ranger)
+library(xgboost)
+library(fredr)
+library(pROC)
+```
+
+## 2.1 The data
+
+### 2.1a Read the data
+
+Load and read the transformed FRED-MD dataset and examine its dimensions. Then, created the target variable using the unemployment rate and construct the predictor matrix by excluding the date and target variable.
+
+```{r}
+fm <- read_csv("data/fredmd_transformed2.csv", show_col_types = FALSE)
+dim(fm)
+
+fm_u <- fm |>
+  mutate(y_next = lead(UNRATE)) |>     # next month's change in the unemployment rate
+  filter(!is.na(y_next))
+
+X <- fm_u |> select(-date, -y_next) |> as.matrix()   # predictors: all series this month
+y <- fm_u$y_next                                     # target: next month's change
+
+train <- fm_u$date < as.Date("1979-12-01")                                     # 1960-1979
+val   <- fm_u$date >= as.Date("1979-12-01") & fm_u$date < as.Date("1989-12-01") # 1980-1989
+
+X_train <- X[train, ]
+y_train <- y[train]
+X_val   <- X[val, ]
+y_val   <- y[val]
+```
+
+### 2.1b Compute the Mean 
+
+The mean of the target variable is calculated separately for the training and validation samples.
+
+```{r}
+mean(y_train)
+mean(y_val)
+```
+
+The mean of the training sample is approximately 0.0025, while the mean of the validation sample is -0.005. Both values are close to zero, suggesting that the target variable has a relatively small average change in both periods. The training sample has a slightly positive mean, whereas the validation sample has a slightly negative mean.
+
+## 2.2 Choose lambda
+
+```{r}
+grid <- 10^seq(2, -3, length.out = 60)
+
+fit_lasso <- glmnet(X_train, y_train, alpha = 1, lambda = grid)
+fit_ridge <- glmnet(X_train, y_train, alpha = 0, lambda = grid)
+
+validation <- bind_rows(
+  tibble(method = "Lasso", lambda = grid,
+         rmse = sqrt(colMeans((y_val - predict(fit_lasso, X_val))^2))),
+  tibble(method = "Ridge", lambda = grid,
+         rmse = sqrt(colMeans((y_val - predict(fit_ridge, X_val))^2))))
+
+ggplot(validation, aes(lambda, rmse, color = method)) +
+  geom_line() +
+  scale_x_log10() +
+  labs(title = "Validation RMSE, 1980-1989",
+       x = "lambda (log scale)", y = "RMSE", color = NULL) +
+  theme_minimal()
+
+lam_lasso <- grid[which.min(validation$rmse[validation$method == "Lasso"])]
+lam_ridge <- grid[which.min(validation$rmse[validation$method == "Ridge"])]
+c(lasso = lam_lasso, ridge = lam_ridge)
+```
+
+The selected λ for Lasso is approximately 0.0126, while the selected λ for Ridge is approximately 0.2868.
+
+When λ is very large, the coefficients are heavily penalized and shrink toward zero. This can lead to underfitting because the models cannot capture enough information from the predictors.
+
+When λ is very small, the regularization becomes weak, allowing the models to fit the training data too closely, including noise. This can lead to overfitting and poor forecasting performance on the validation sample.
+
+Therefore, an intermediate value of λ provides a better balance between underfitting and overfitting, resulting in a lower validation RMSE.
+
+## 2.3 Select Lasso
+
+```{r}
+first <- fm_u$date < as.Date("1989-12-01")
+b <- coef(glmnet(X[first, ], y[first], alpha = 1, lambda = grid), s = lam_lasso)
+
+kept <- tibble(series = rownames(b), beta = b[, 1]) |>
+  filter(series != "(Intercept)", beta != 0) |>
+  arrange(desc(abs(beta)))
+
+kept
+nrow(kept)
+```
+
+### 2.3 Which Variables Does the Lasso Select?
+
+First, I estimate the Lasso model using the training and validation samples together (1960–1989), with the optimal lambda selected in Section 2.2.
+
+```{r}
+first <- fm_u$date < as.Date("1989-12-01")
+
+b <- coef(
+  glmnet(X[first, ], y[first],
+         alpha = 1, lambda = grid),
+  s = lam_lasso
+)
+
+kept <- tibble(
+  series = rownames(b),
+  beta = b[, 1]
+) |>
+  filter(series != "(Intercept)", beta != 0) |>
+  arrange(desc(abs(beta)))
+
+kept
+nrow(kept)
+```
+
+The Lasso model keeps 19 out of the 121 series.
+
+The five predictors with the largest coefficients in absolute value are:
+
+| Variable | Description | Transformation | Coefficient |
+|---|---|---|---:|
+| USTPU | All Employees: Trade, Transportation & Utilities | First log difference | -0.0961 |
+| NDMANEMP | All Employees: Nondurable goods | First log difference | -0.0490 |
+| IPMAT | IP: Materials | First log difference | -0.0276 |
+| HOUSTW | Housing Starts, West | Log level | -0.0235 |
+| CUSR0000SAS | CPI: Services | Second log difference | 0.0223 |
+
+The negative coefficients for USTPU, NDMANEMP, IPMAT, and HOUSTW are economically reasonable. Higher employment, industrial production, and housing activity generally indicate stronger economic conditions and may be associated with lower unemployment.
+
+The positive coefficient for CUSR0000SAS is less straightforward to interpret, but it may reflect the relationship between service price pressures and labor market conditions.
+
+UNRATE itself is not among the five predictors with the largest coefficients. In fact, it is not among the 19 variables selected by the Lasso model.
+
+## 2.4 The horse race
+### 2.4a
+
+```{r}
+origins <- which(fm_u$date >= as.Date("1989-12-01"))
+own <- X[, "UNRATE"]           # this month's change in unemployment, for the AR(1)
+
+e_ar <- e_ridge <- e_lasso <- n_kept <- numeric(length(origins))
+for (j in seq_along(origins)) {
+  T <- origins[j]
+  tr <- 1:(T - 1)               # rows in this training sample
+  e_ar[j] <- y[T] - sum(coef(lm(y[tr] ~ own[tr])) * c(1, own[T]))
+  f_r <- glmnet(X[tr, ], y[tr], alpha = 0, lambda = grid)
+  f_l <- glmnet(X[tr, ], y[tr], alpha = 1, lambda = grid)
+  e_ridge[j] <- y[T] - predict(f_r, X[T, ], s = lam_ridge)
+  e_lasso[j] <- y[T] - predict(f_l, X[T, ], s = lam_lasso)
+  n_kept[j] <- sum(coef(f_l, s = lam_lasso)[-1] != 0)
+}
+
+unrate_results <- tibble(
+  Model = c("AR(1)", "Ridge", "Lasso"),
+  RMSE = sqrt(c(mean(e_ar^2), mean(e_ridge^2), mean(e_lasso^2))),
+  MAE = c(mean(abs(e_ar)), mean(abs(e_ridge)), mean(abs(e_lasso))))
+unrate_results
+```
+
+The horse race includes 360 one-month-ahead forecasts from January 1990 to December 2019.
+
+| Model | RMSE | MAE |
+|---|---:|---:|
+| AR(1) | 0.152 | 0.116 |
+| Ridge | 0.144 | 0.111 |
+| Lasso | 0.136 | 0.107 |
+
+The Lasso model performs best, with the lowest RMSE and MAE among the three models. Compared with the AR(1) model, Lasso reduces the RMSE by approximately 10.5%. Ridge also performs better than AR(1), but its improvement is smaller than that of Lasso.
+
+### 2.4b DM test
+
+```{r}
+forecast::dm.test(e_ar, e_lasso, h = 1, power = 2)
+```
+
+The DM test statistic is 3.8003, with a p-value of 0.0001697. Since the p-value is below 0.05, We reject the null hypothesis that the AR(1) and Lasso models have equal forecasting accuracy.
+
+Combined with the RMSE results in Section 2.4a, this suggests that Lasso forecasts significantly better than the AR(1) model.
+
+### 2.4c Plot
+```{r}
+plot(
+  fm_u$date[origins],
+  n_kept,
+  type = "l",
+  xlab = "Date",
+  ylab = "Number of Variables",
+  main = "Lasso Variable Selection Over Time"
+)
+```
+
+The Lasso does not keep exactly the same number of series in every training sample. The number of selected variables fluctuates between approximately 15 and 24 over time.
+
+This suggests that the Lasso's variable selection is not completely stable. As the training sample changes, the model selects different numbers of predictors. Therefore, the choice of predictors may be sensitive to the sample period.
+
+## 2.5 Sparse vs. Dense
+
+```{r}
+penalized_race <- function(target) {
+  d <- fm |> mutate(y_next = lead(.data[[target]])) |> filter(!is.na(y_next))
+  X <- d |> select(-date, -y_next) |> as.matrix()
+  y <- d$y_next
+  own <- X[, target]
+  train <- d$date < as.Date("1979-12-01")
+  val   <- d$date >= as.Date("1979-12-01") & d$date < as.Date("1989-12-01")
+  lam <- c(ridge = 0, lasso = 1) |>            # choose lambda on the validation sample
+    map_dbl(function(a) {
+      f <- glmnet(X[train, ], y[train], alpha = a, lambda = grid)
+      grid[which.min(colMeans((y[val] - predict(f, X[val, ]))^2))]
+    })
+  origins <- which(d$date >= as.Date("1989-12-01"))
+  e_ar <- e_ridge <- e_lasso <- numeric(length(origins))
+  for (j in seq_along(origins)) {
+    T <- origins[j]
+    tr <- 1:(T - 1)
+    e_ar[j] <- y[T] - sum(coef(lm(y[tr] ~ own[tr])) * c(1, own[T]))
+    f_r <- glmnet(X[tr, ], y[tr], alpha = 0, lambda = grid)
+    f_l <- glmnet(X[tr, ], y[tr], alpha = 1, lambda = grid)
+    e_ridge[j] <- y[T] - predict(f_r, X[T, ], s = lam["ridge"])
+    e_lasso[j] <- y[T] - predict(f_l, X[T, ], s = lam["lasso"])
+  }
+  tibble(target,
+         RMSE_AR = sqrt(mean(e_ar^2)),
+         RMSE_ridge = sqrt(mean(e_ridge^2)),
+         RMSE_lasso = sqrt(mean(e_lasso^2)))
+}
+
+penalized_race("UNRATE")    
+penalized_race("HOUST")
+```
+
+The Lasso performs slightly better than AR(1), while Ridge performs considerably worse for housing starts. The RMSE is 0.0761 for Lasso, 0.0765 for AR(1), and 0.102 for Ridge.
+
+Housing starts is a sparse prediction problem because its own current value is a very strong predictor of next month's value. Ridge shrinks the coefficients of all predictors, including this important predictor, which can reduce its predictive power. In contrast, Lasso can retain the important predictor while setting the coefficients of less useful predictors to zero. AR(1) also performs well because it directly uses the previous value of housing starts. Therefore, Lasso and AR(1) outperform Ridge in this case.
+
+## 3.1a Data preparation
+
+```{r}
+elec <- vic_elec |>
+  index_by(Date = as_date(Time)) |>
+  summarise(Peak = max(Demand) / 1e3,          # peak half-hourly demand (GW)
+            Temp = max(Temperature),           # daily max temperature (C)
+            Holiday = any(Holiday)) |>
+  mutate(Day = wday(Date, label = TRUE),       # day of the week
+         Lag1 = lag(Peak, 1),                  # yesterday's peak
+         Lag7 = lag(Peak, 7),                  # peak one week ago
+         TempLag1 = lag(Temp, 1)) |>           # yesterday's max temperature
+  filter(!is.na(Lag7)) |>
+  as_tibble()
+```
+
+### 3.1b Scatter Plot: Peak Demand vs. Temperature
+
+```{r}
+plot(
+  elec$Temp,
+  elec$Peak,
+  main = "Daily Peak Electricity Demand vs. Temperature",
+  xlab = "Maximum Daily Temperature (C)",
+  ylab = "Peak Electricity Demand (GW)",
+  pch = 16
+)
+```
+The scatter plot shows an approximately U-shaped relationship between maximum daily temperature and peak electricity demand. When temperatures are low, electricity demand is relatively high. As temperatures increase, peak demand generally decreases, reaching its lowest level at moderate temperatures. However, when temperatures become high, electricity demand increases significantly.
+
+This pattern can be explained by heating and cooling needs. During cold days, people use more electricity for heating, while during hot days, they use more electricity for air conditioning. At moderate temperatures, less heating and cooling are needed, resulting in lower peak electricity demand.
+
+## 3.2. Tune Boosting on a Validation Sample
+
+```{r}
+features <- c("Day", "Holiday", "Temp", "Lag1", "Lag7")
+
+fit_xgb <- function(d, depth, eta, rounds) {
+  xgboost(x = d[features], y = d$Peak, nrounds = rounds, max_depth = depth,
+          learning_rate = eta, nthreads = 1, seed = 422)
+}
+
+tr <- filter(elec, year(Date) == 2012)
+va <- filter(elec, year(Date) == 2013)
+
+xgb_grid <- expand_grid(depth = c(2, 4, 6), eta = c(0.05, 0.3), rounds = c(100, 500))
+xgb_grid$val_rmse <- NA
+for (i in 1:nrow(xgb_grid)) {
+  m <- fit_xgb(tr, xgb_grid$depth[i], xgb_grid$eta[i], xgb_grid$rounds[i])
+  xgb_grid$val_rmse[i] <- sqrt(mean((va$Peak - predict(m, va[features]))^2))
+}
+xgb_grid <- arrange(xgb_grid, val_rmse)
+xgb_grid
+best <- xgb_grid[1, ]
+```
+### 3.2 Tune Boosting on a Validation Sample
+
+I trained the boosting model using the 2012 data and evaluated its performance on the 2013 validation sample. I tested 12 combinations of tuning parameters, including three tree depths (2, 4, and 6), two learning rates (0.05 and 0.3), and two numbers of trees (100 and 500).
+
+The best combination was a tree depth of 2, a learning rate of 0.3, and 100 trees, with a validation RMSE of 0.315.
+
+The results suggest that deeper trees perform worse than shallow trees in this exercise. The minimum validation RMSE increases from 0.315 for depth 2 to 0.342 for depth 4 and 0.363 for depth 6. This suggests that deeper trees may overfit the training data and perform less accurately on the validation sample.
+
+## 3.3. The Horse Race
+### 3.3a
+```{r}
+test_dates <- elec$Date[year(elec$Date) == 2014]
+refit_dates <- test_dates[seq(1, length(test_dates), by = 28)]
+
+elec_fc <- NULL
+for (k in seq_along(refit_dates)) {
+  start <- refit_dates[k]
+  end <- if (k < length(refit_dates)) refit_dates[k + 1] - 1 else max(elec$Date)
+  train <- filter(elec, Date < start)
+  test <- filter(elec, Date >= start, Date <= end)
+  m_lin  <- lm(Peak ~ Day + Holiday + Temp + Lag1 + Lag7, data = train)
+  m_quad <- lm(Peak ~ Day + Holiday + Temp + I(Temp^2) + Lag1 + Lag7, data = train)
+  m_rf   <- ranger(Peak ~ Day + Holiday + Temp + Lag1 + Lag7, data = train, seed = 422)
+  m_xgb  <- fit_xgb(train, best$depth, best$eta, best$rounds)
+  elec_fc <- bind_rows(elec_fc, tibble(
+    Date = test$Date, Actual = test$Peak,
+    srw = test$Lag7,
+    linear = predict(m_lin, test),
+    quadratic = predict(m_quad, test),
+    forest = predict(m_rf, test)$predictions,
+    boosting = predict(m_xgb, test[features])))
+}
+
+elec_accuracy <- function(fc) {
+  fc |>
+    pivot_longer(-c(Date, Actual), names_to = "Model", values_to = "Forecast") |>
+    group_by(Model) |>
+    summarise(RMSE = sqrt(mean((Actual - Forecast)^2)),
+              MAE = mean(abs(Actual - Forecast))) |>
+    arrange(RMSE)
+}
+elec_accuracy(elec_fc)
+```
+
+Boosting performs best for peak daily demand, with the lowest RMSE (0.318) and MAE (0.217), followed by quadratic regression, random forest, linear regression, and seasonal random walk.
+
+The results are very similar to what we found for total daily demand in class. The only difference in the ranking is that boosting ranks first instead of quadratic regression. The other three models have the same rankings. In both cases, models that capture nonlinear relationships perform better than linear regression and seasonal random walk. This suggests that capturing the nonlinear relationship between temperature and electricity demand is important for forecasting.
+
+### 3.3b
+
+```{r}
+max(elec$Peak[year(elec$Date) <= 2013])
+elec_fc |> filter(Actual > max(elec$Peak[year(elec$Date) <= 2013]))
+```
+
+The largest peak in the training data was 8.897 GW. There were five days in 2014 when actual peak demand exceeded this value: January 14, 15, 16, 17, and 28.
+
+Both random forest and boosting underestimated peak demand on all five days. Quadratic regression was able to predict values above the historical maximum, although it sometimes overestimated demand.
+
+This is because tree-based models are generally poor at extrapolation, while quadratic regression can extrapolate beyond the range of the training data.
+
+This matters to a grid operator because underestimating extreme electricity demand may lead to insufficient power supply and increase the risk of blackouts.
+
+## 3.4  Feature Engineering: Yesterday’s Temperature
+
+```{r}
+features2 <- c(features, "TempLag1")       # add yesterday's temperature
+
+elec_fc2 <- NULL
+for (k in seq_along(refit_dates)) {
+  start <- refit_dates[k]
+  end <- if (k < length(refit_dates)) refit_dates[k + 1] - 1 else max(elec$Date)
+  train <- filter(elec, Date < start)
+  test <- filter(elec, Date >= start, Date <= end)
+  m_quad2 <- lm(Peak ~ Day + Holiday + Temp + I(Temp^2) + TempLag1 + I(TempLag1^2) +
+                  Lag1 + Lag7, data = train)
+  m_xgb2 <- xgboost(x = train[features2], y = train$Peak, nrounds = best$rounds,
+                    max_depth = best$depth, learning_rate = best$eta,
+                    nthreads = 1, seed = 422)
+  elec_fc2 <- bind_rows(elec_fc2, tibble(
+    Date = test$Date, Actual = test$Peak,
+    quadratic_templag = predict(m_quad2, test),
+    boosting_templag = predict(m_xgb2, test[features2])))
+}
+elec_accuracy(elec_fc2)
+```
+
+Adding yesterday's temperature improves both models. The RMSE of quadratic regression decreases from 0.337 to 0.272, an improvement of approximately 19.3%, while the RMSE of boosting decreases from 0.318 to 0.300, an improvement of approximately 5.7%.
+
+Quadratic regression is now the best overall model, with the lowest RMSE and MAE.
+
+This suggests that feature engineering can be more important than choosing a more complex model. A simpler model with better features can outperform a more sophisticated model.
+

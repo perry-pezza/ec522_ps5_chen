@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>Untitled</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="ps5_writeup_chen_files/libs/clipboard/clipboard.min.js"></script>
+<script src="ps5_writeup_chen_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="ps5_writeup_chen_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="ps5_writeup_chen_files/libs/quarto-html/popper.min.js"></script>
+<script src="ps5_writeup_chen_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="ps5_writeup_chen_files/libs/quarto-html/anchor.min.js"></script>
+<link href="ps5_writeup_chen_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="ps5_writeup_chen_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="ps5_writeup_chen_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="ps5_writeup_chen_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="ps5_writeup_chen_files/libs/bootstrap/bootstrap-215b371544c282197b31c8aa00ce3677.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+
+
+</head>
+
+<body class="fullcontent quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Untitled</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'tidyverse' was built under R version 4.5.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'ggplot2' was built under R version 4.5.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'readr' was built under R version 4.5.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'purrr' was built under R version 4.5.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'dplyr' was built under R version 4.5.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'forcats' was built under R version 4.5.1</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
+✔ dplyr     1.2.1     ✔ readr     2.2.0
+✔ forcats   1.0.1     ✔ stringr   1.5.1
+✔ ggplot2   4.0.4     ✔ tibble    3.2.1
+✔ lubridate 1.9.4     ✔ tidyr     1.3.1
+✔ purrr     1.2.2     
+── Conflicts ────────────────────────────────────────── tidyverse_conflicts() ──
+✖ dplyr::filter() masks stats::filter()
+✖ dplyr::lag()    masks stats::lag()
+ℹ Use the conflicted package (&lt;http://conflicted.r-lib.org/&gt;) to force all conflicts to become errors</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fpp3)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'fpp3' was built under R version 4.5.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Attaching packages ──────────────────────────────────────────── fpp3 1.0.3 ──
+✔ tsibble     1.2.0     ✔ feasts      0.5.0
+✔ tsibbledata 0.4.1     ✔ fable       0.5.0
+✔ ggtime      1.0.0     </code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'tsibble' was built under R version 4.5.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'tsibbledata' was built under R version 4.5.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'ggtime' was built under R version 4.5.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'feasts' was built under R version 4.5.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'fabletools' was built under R version 4.5.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'fable' was built under R version 4.5.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>── Conflicts ───────────────────────────────────────────────── fpp3_conflicts ──
+✖ lubridate::date()    masks base::date()
+✖ dplyr::filter()      masks stats::filter()
+✖ tsibble::intersect() masks base::intersect()
+✖ tsibble::interval()  masks lubridate::interval()
+✖ dplyr::lag()         masks stats::lag()
+✖ tsibble::setdiff()   masks base::setdiff()
+✖ tsibble::union()     masks base::union()</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(glmnet)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'glmnet' was built under R version 4.5.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Loading required package: Matrix
+
+Attaching package: 'Matrix'
+
+The following objects are masked from 'package:tidyr':
+
+    expand, pack, unpack
+
+Loaded glmnet 5.2</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ranger)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'ranger' was built under R version 4.5.3</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(xgboost)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'xgboost' was built under R version 4.5.3</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(fredr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'fredr' was built under R version 4.5.3</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(pROC)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Warning: package 'pROC' was built under R version 4.5.3</code></pre>
+</div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Type 'citation("pROC")' for a citation.
+
+Attaching package: 'pROC'
+
+The following objects are masked from 'package:stats':
+
+    cov, smooth, var</code></pre>
+</div>
+</div>
+<section id="the-data" class="level2">
+<h2 class="anchored" data-anchor-id="the-data">2.1 The data</h2>
+<section id="a-read-the-data" class="level3">
+<h3 class="anchored" data-anchor-id="a-read-the-data">2.1a Read the data</h3>
+<p>Load and read the transformed FRED-MD dataset and examine its dimensions. Then, created the target variable using the unemployment rate and construct the predictor matrix by excluding the date and target variable.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a>fm <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"data/fredmd_transformed2.csv"</span>, <span class="at">show_col_types =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a><span class="fu">dim</span>(fm)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 718 122</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a>fm_u <span class="ot">&lt;-</span> fm <span class="sc">|&gt;</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">y_next =</span> <span class="fu">lead</span>(UNRATE)) <span class="sc">|&gt;</span>     <span class="co"># next month's change in the unemployment rate</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(y_next))</span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a>X <span class="ot">&lt;-</span> fm_u <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="sc">-</span>date, <span class="sc">-</span>y_next) <span class="sc">|&gt;</span> <span class="fu">as.matrix</span>()   <span class="co"># predictors: all series this month</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a>y <span class="ot">&lt;-</span> fm_u<span class="sc">$</span>y_next                                     <span class="co"># target: next month's change</span></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-8"><a href="#cb33-8" aria-hidden="true" tabindex="-1"></a>train <span class="ot">&lt;-</span> fm_u<span class="sc">$</span>date <span class="sc">&lt;</span> <span class="fu">as.Date</span>(<span class="st">"1979-12-01"</span>)                                     <span class="co"># 1960-1979</span></span>
+<span id="cb33-9"><a href="#cb33-9" aria-hidden="true" tabindex="-1"></a>val   <span class="ot">&lt;-</span> fm_u<span class="sc">$</span>date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"1979-12-01"</span>) <span class="sc">&amp;</span> fm_u<span class="sc">$</span>date <span class="sc">&lt;</span> <span class="fu">as.Date</span>(<span class="st">"1989-12-01"</span>) <span class="co"># 1980-1989</span></span>
+<span id="cb33-10"><a href="#cb33-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-11"><a href="#cb33-11" aria-hidden="true" tabindex="-1"></a>X_train <span class="ot">&lt;-</span> X[train, ]</span>
+<span id="cb33-12"><a href="#cb33-12" aria-hidden="true" tabindex="-1"></a>y_train <span class="ot">&lt;-</span> y[train]</span>
+<span id="cb33-13"><a href="#cb33-13" aria-hidden="true" tabindex="-1"></a>X_val   <span class="ot">&lt;-</span> X[val, ]</span>
+<span id="cb33-14"><a href="#cb33-14" aria-hidden="true" tabindex="-1"></a>y_val   <span class="ot">&lt;-</span> y[val]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="b-compute-the-mean" class="level3">
+<h3 class="anchored" data-anchor-id="b-compute-the-mean">2.1b Compute the Mean</h3>
+<p>The mean of the target variable is calculated separately for the training and validation samples.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(y_train)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.002531646</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mean</span>(y_val)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] -0.005</code></pre>
+</div>
+</div>
+<p>The mean of the training sample is approximately 0.0025, while the mean of the validation sample is -0.005. Both values are close to zero, suggesting that the target variable has a relatively small average change in both periods. The training sample has a slightly positive mean, whereas the validation sample has a slightly negative mean.</p>
+</section>
+</section>
+<section id="choose-lambda" class="level2">
+<h2 class="anchored" data-anchor-id="choose-lambda">2.2 Choose lambda</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a>grid <span class="ot">&lt;-</span> <span class="dv">10</span><span class="sc">^</span><span class="fu">seq</span>(<span class="dv">2</span>, <span class="sc">-</span><span class="dv">3</span>, <span class="at">length.out =</span> <span class="dv">60</span>)</span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a>fit_lasso <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(X_train, y_train, <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">lambda =</span> grid)</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a>fit_ridge <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(X_train, y_train, <span class="at">alpha =</span> <span class="dv">0</span>, <span class="at">lambda =</span> grid)</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>validation <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">method =</span> <span class="st">"Lasso"</span>, <span class="at">lambda =</span> grid,</span>
+<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>         <span class="at">rmse =</span> <span class="fu">sqrt</span>(<span class="fu">colMeans</span>((y_val <span class="sc">-</span> <span class="fu">predict</span>(fit_lasso, X_val))<span class="sc">^</span><span class="dv">2</span>))),</span>
+<span id="cb38-9"><a href="#cb38-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(<span class="at">method =</span> <span class="st">"Ridge"</span>, <span class="at">lambda =</span> grid,</span>
+<span id="cb38-10"><a href="#cb38-10" aria-hidden="true" tabindex="-1"></a>         <span class="at">rmse =</span> <span class="fu">sqrt</span>(<span class="fu">colMeans</span>((y_val <span class="sc">-</span> <span class="fu">predict</span>(fit_ridge, X_val))<span class="sc">^</span><span class="dv">2</span>))))</span>
+<span id="cb38-11"><a href="#cb38-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb38-12"><a href="#cb38-12" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(validation, <span class="fu">aes</span>(lambda, rmse, <span class="at">color =</span> method)) <span class="sc">+</span></span>
+<span id="cb38-13"><a href="#cb38-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>() <span class="sc">+</span></span>
+<span id="cb38-14"><a href="#cb38-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">scale_x_log10</span>() <span class="sc">+</span></span>
+<span id="cb38-15"><a href="#cb38-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Validation RMSE, 1980-1989"</span>,</span>
+<span id="cb38-16"><a href="#cb38-16" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"lambda (log scale)"</span>, <span class="at">y =</span> <span class="st">"RMSE"</span>, <span class="at">color =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb38-17"><a href="#cb38-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="ps5_writeup_chen_files/figure-html/unnamed-chunk-4-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>lam_lasso <span class="ot">&lt;-</span> grid[<span class="fu">which.min</span>(validation<span class="sc">$</span>rmse[validation<span class="sc">$</span>method <span class="sc">==</span> <span class="st">"Lasso"</span>])]</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>lam_ridge <span class="ot">&lt;-</span> grid[<span class="fu">which.min</span>(validation<span class="sc">$</span>rmse[validation<span class="sc">$</span>method <span class="sc">==</span> <span class="st">"Ridge"</span>])]</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">lasso =</span> lam_lasso, <span class="at">ridge =</span> lam_ridge)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>     lasso      ridge 
+0.01263848 0.28683168 </code></pre>
+</div>
+</div>
+<p>The selected λ for Lasso is approximately 0.0126, while the selected λ for Ridge is approximately 0.2868.</p>
+<p>When λ is very large, the coefficients are heavily penalized and shrink toward zero. This can lead to underfitting because the models cannot capture enough information from the predictors.</p>
+<p>When λ is very small, the regularization becomes weak, allowing the models to fit the training data too closely, including noise. This can lead to overfitting and poor forecasting performance on the validation sample.</p>
+<p>Therefore, an intermediate value of λ provides a better balance between underfitting and overfitting, resulting in a lower validation RMSE.</p>
+</section>
+<section id="select-lasso" class="level2">
+<h2 class="anchored" data-anchor-id="select-lasso">2.3 Select Lasso</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>first <span class="ot">&lt;-</span> fm_u<span class="sc">$</span>date <span class="sc">&lt;</span> <span class="fu">as.Date</span>(<span class="st">"1989-12-01"</span>)</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">glmnet</span>(X[first, ], y[first], <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">lambda =</span> grid), <span class="at">s =</span> lam_lasso)</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>kept <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">series =</span> <span class="fu">rownames</span>(b), <span class="at">beta =</span> b[, <span class="dv">1</span>]) <span class="sc">|&gt;</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(series <span class="sc">!=</span> <span class="st">"(Intercept)"</span>, beta <span class="sc">!=</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
+<span id="cb41-6"><a href="#cb41-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(<span class="fu">abs</span>(beta)))</span>
+<span id="cb41-7"><a href="#cb41-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb41-8"><a href="#cb41-8" aria-hidden="true" tabindex="-1"></a>kept</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 19 × 2
+   series               beta
+   &lt;chr&gt;               &lt;dbl&gt;
+ 1 USTPU           -0.0961  
+ 2 NDMANEMP        -0.0490  
+ 3 IPMAT           -0.0276  
+ 4 HOUSTW          -0.0235  
+ 5 CUSR0000SAS      0.0223  
+ 6 DPCERA3M086SBEA -0.0136  
+ 7 MANEMP          -0.0103  
+ 8 BUSINVx          0.00857 
+ 9 PERMITS         -0.00746 
+10 UEMPLT5         -0.00686 
+11 CPIULFSL         0.00544 
+12 T10YFFM         -0.00529 
+13 TB3SMFFM        -0.00433 
+14 CUSR0000SAD     -0.00354 
+15 CES2000000008   -0.00335 
+16 CLAIMSx          0.00105 
+17 USWTRADE        -0.000765
+18 DTCTHFNM         0.000576
+19 HWI             -0.000361</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(kept)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 19</code></pre>
+</div>
+</div>
+<section id="which-variables-does-the-lasso-select" class="level3">
+<h3 class="anchored" data-anchor-id="which-variables-does-the-lasso-select">2.3 Which Variables Does the Lasso Select?</h3>
+<p>First, I estimate the Lasso model using the training and validation samples together (1960–1989), with the optimal lambda selected in Section 2.2.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>first <span class="ot">&lt;-</span> fm_u<span class="sc">$</span>date <span class="sc">&lt;</span> <span class="fu">as.Date</span>(<span class="st">"1989-12-01"</span>)</span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>b <span class="ot">&lt;-</span> <span class="fu">coef</span>(</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">glmnet</span>(X[first, ], y[first],</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>         <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">lambda =</span> grid),</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">s =</span> lam_lasso</span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>kept <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">series =</span> <span class="fu">rownames</span>(b),</span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">beta =</span> b[, <span class="dv">1</span>]</span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(series <span class="sc">!=</span> <span class="st">"(Intercept)"</span>, beta <span class="sc">!=</span> <span class="dv">0</span>) <span class="sc">|&gt;</span></span>
+<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(<span class="fu">abs</span>(beta)))</span>
+<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-16"><a href="#cb45-16" aria-hidden="true" tabindex="-1"></a>kept</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 19 × 2
+   series               beta
+   &lt;chr&gt;               &lt;dbl&gt;
+ 1 USTPU           -0.0961  
+ 2 NDMANEMP        -0.0490  
+ 3 IPMAT           -0.0276  
+ 4 HOUSTW          -0.0235  
+ 5 CUSR0000SAS      0.0223  
+ 6 DPCERA3M086SBEA -0.0136  
+ 7 MANEMP          -0.0103  
+ 8 BUSINVx          0.00857 
+ 9 PERMITS         -0.00746 
+10 UEMPLT5         -0.00686 
+11 CPIULFSL         0.00544 
+12 T10YFFM         -0.00529 
+13 TB3SMFFM        -0.00433 
+14 CUSR0000SAD     -0.00354 
+15 CES2000000008   -0.00335 
+16 CLAIMSx          0.00105 
+17 USWTRADE        -0.000765
+18 DTCTHFNM         0.000576
+19 HWI             -0.000361</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(kept)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 19</code></pre>
+</div>
+</div>
+<p>The Lasso model keeps 19 out of the 121 series.</p>
+<p>The five predictors with the largest coefficients in absolute value are:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 23%">
+<col style="width: 30%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Description</th>
+<th>Transformation</th>
+<th style="text-align: right;">Coefficient</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>USTPU</td>
+<td>All Employees: Trade, Transportation &amp; Utilities</td>
+<td>First log difference</td>
+<td style="text-align: right;">-0.0961</td>
+</tr>
+<tr class="even">
+<td>NDMANEMP</td>
+<td>All Employees: Nondurable goods</td>
+<td>First log difference</td>
+<td style="text-align: right;">-0.0490</td>
+</tr>
+<tr class="odd">
+<td>IPMAT</td>
+<td>IP: Materials</td>
+<td>First log difference</td>
+<td style="text-align: right;">-0.0276</td>
+</tr>
+<tr class="even">
+<td>HOUSTW</td>
+<td>Housing Starts, West</td>
+<td>Log level</td>
+<td style="text-align: right;">-0.0235</td>
+</tr>
+<tr class="odd">
+<td>CUSR0000SAS</td>
+<td>CPI: Services</td>
+<td>Second log difference</td>
+<td style="text-align: right;">0.0223</td>
+</tr>
+</tbody>
+</table>
+<p>The negative coefficients for USTPU, NDMANEMP, IPMAT, and HOUSTW are economically reasonable. Higher employment, industrial production, and housing activity generally indicate stronger economic conditions and may be associated with lower unemployment.</p>
+<p>The positive coefficient for CUSR0000SAS is less straightforward to interpret, but it may reflect the relationship between service price pressures and labor market conditions.</p>
+<p>UNRATE itself is not among the five predictors with the largest coefficients. In fact, it is not among the 19 variables selected by the Lasso model.</p>
+</section>
+</section>
+<section id="the-horse-race" class="level2">
+<h2 class="anchored" data-anchor-id="the-horse-race">2.4 The horse race</h2>
+<section id="a" class="level3">
+<h3 class="anchored" data-anchor-id="a">2.4a</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>origins <span class="ot">&lt;-</span> <span class="fu">which</span>(fm_u<span class="sc">$</span>date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"1989-12-01"</span>))</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>own <span class="ot">&lt;-</span> X[, <span class="st">"UNRATE"</span>]           <span class="co"># this month's change in unemployment, for the AR(1)</span></span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>e_ar <span class="ot">&lt;-</span> e_ridge <span class="ot">&lt;-</span> e_lasso <span class="ot">&lt;-</span> n_kept <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="fu">length</span>(origins))</span>
+<span id="cb49-5"><a href="#cb49-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (j <span class="cf">in</span> <span class="fu">seq_along</span>(origins)) {</span>
+<span id="cb49-6"><a href="#cb49-6" aria-hidden="true" tabindex="-1"></a>  T <span class="ot">&lt;-</span> origins[j]</span>
+<span id="cb49-7"><a href="#cb49-7" aria-hidden="true" tabindex="-1"></a>  tr <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span>(T <span class="sc">-</span> <span class="dv">1</span>)               <span class="co"># rows in this training sample</span></span>
+<span id="cb49-8"><a href="#cb49-8" aria-hidden="true" tabindex="-1"></a>  e_ar[j] <span class="ot">&lt;-</span> y[T] <span class="sc">-</span> <span class="fu">sum</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(y[tr] <span class="sc">~</span> own[tr])) <span class="sc">*</span> <span class="fu">c</span>(<span class="dv">1</span>, own[T]))</span>
+<span id="cb49-9"><a href="#cb49-9" aria-hidden="true" tabindex="-1"></a>  f_r <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(X[tr, ], y[tr], <span class="at">alpha =</span> <span class="dv">0</span>, <span class="at">lambda =</span> grid)</span>
+<span id="cb49-10"><a href="#cb49-10" aria-hidden="true" tabindex="-1"></a>  f_l <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(X[tr, ], y[tr], <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">lambda =</span> grid)</span>
+<span id="cb49-11"><a href="#cb49-11" aria-hidden="true" tabindex="-1"></a>  e_ridge[j] <span class="ot">&lt;-</span> y[T] <span class="sc">-</span> <span class="fu">predict</span>(f_r, X[T, ], <span class="at">s =</span> lam_ridge)</span>
+<span id="cb49-12"><a href="#cb49-12" aria-hidden="true" tabindex="-1"></a>  e_lasso[j] <span class="ot">&lt;-</span> y[T] <span class="sc">-</span> <span class="fu">predict</span>(f_l, X[T, ], <span class="at">s =</span> lam_lasso)</span>
+<span id="cb49-13"><a href="#cb49-13" aria-hidden="true" tabindex="-1"></a>  n_kept[j] <span class="ot">&lt;-</span> <span class="fu">sum</span>(<span class="fu">coef</span>(f_l, <span class="at">s =</span> lam_lasso)[<span class="sc">-</span><span class="dv">1</span>] <span class="sc">!=</span> <span class="dv">0</span>)</span>
+<span id="cb49-14"><a href="#cb49-14" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb49-15"><a href="#cb49-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb49-16"><a href="#cb49-16" aria-hidden="true" tabindex="-1"></a>unrate_results <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb49-17"><a href="#cb49-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">Model =</span> <span class="fu">c</span>(<span class="st">"AR(1)"</span>, <span class="st">"Ridge"</span>, <span class="st">"Lasso"</span>),</span>
+<span id="cb49-18"><a href="#cb49-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">RMSE =</span> <span class="fu">sqrt</span>(<span class="fu">c</span>(<span class="fu">mean</span>(e_ar<span class="sc">^</span><span class="dv">2</span>), <span class="fu">mean</span>(e_ridge<span class="sc">^</span><span class="dv">2</span>), <span class="fu">mean</span>(e_lasso<span class="sc">^</span><span class="dv">2</span>))),</span>
+<span id="cb49-19"><a href="#cb49-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">MAE =</span> <span class="fu">c</span>(<span class="fu">mean</span>(<span class="fu">abs</span>(e_ar)), <span class="fu">mean</span>(<span class="fu">abs</span>(e_ridge)), <span class="fu">mean</span>(<span class="fu">abs</span>(e_lasso))))</span>
+<span id="cb49-20"><a href="#cb49-20" aria-hidden="true" tabindex="-1"></a>unrate_results</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 3 × 3
+  Model  RMSE   MAE
+  &lt;chr&gt; &lt;dbl&gt; &lt;dbl&gt;
+1 AR(1) 0.152 0.116
+2 Ridge 0.144 0.111
+3 Lasso 0.136 0.107</code></pre>
+</div>
+</div>
+<p>The horse race includes 360 one-month-ahead forecasts from January 1990 to December 2019.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Model</th>
+<th style="text-align: right;">RMSE</th>
+<th style="text-align: right;">MAE</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AR(1)</td>
+<td style="text-align: right;">0.152</td>
+<td style="text-align: right;">0.116</td>
+</tr>
+<tr class="even">
+<td>Ridge</td>
+<td style="text-align: right;">0.144</td>
+<td style="text-align: right;">0.111</td>
+</tr>
+<tr class="odd">
+<td>Lasso</td>
+<td style="text-align: right;">0.136</td>
+<td style="text-align: right;">0.107</td>
+</tr>
+</tbody>
+</table>
+<p>The Lasso model performs best, with the lowest RMSE and MAE among the three models. Compared with the AR(1) model, Lasso reduces the RMSE by approximately 10.5%. Ridge also performs better than AR(1), but its improvement is smaller than that of Lasso.</p>
+</section>
+<section id="b-dm-test" class="level3">
+<h3 class="anchored" data-anchor-id="b-dm-test">2.4b DM test</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>forecast<span class="sc">::</span><span class="fu">dm.test</span>(e_ar, e_lasso, <span class="at">h =</span> <span class="dv">1</span>, <span class="at">power =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stderr">
+<pre><code>Registered S3 method overwritten by 'quantmod':
+  method            from
+  as.zoo.data.frame zoo </code></pre>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Diebold-Mariano Test
+
+data:  e_are_lasso
+DM = 3.8003, Forecast horizon = 1, Loss function power = 2, p-value =
+0.0001697
+alternative hypothesis: two.sided</code></pre>
+</div>
+</div>
+<p>The DM test statistic is 3.8003, with a p-value of 0.0001697. Since the p-value is below 0.05, We reject the null hypothesis that the AR(1) and Lasso models have equal forecasting accuracy.</p>
+<p>Combined with the RMSE results in Section 2.4a, this suggests that Lasso forecasts significantly better than the AR(1) model.</p>
+</section>
+<section id="c-plot" class="level3">
+<h3 class="anchored" data-anchor-id="c-plot">2.4c Plot</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb54"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(</span>
+<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a>  fm_u<span class="sc">$</span>date[origins],</span>
+<span id="cb54-3"><a href="#cb54-3" aria-hidden="true" tabindex="-1"></a>  n_kept,</span>
+<span id="cb54-4"><a href="#cb54-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"l"</span>,</span>
+<span id="cb54-5"><a href="#cb54-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">xlab =</span> <span class="st">"Date"</span>,</span>
+<span id="cb54-6"><a href="#cb54-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">ylab =</span> <span class="st">"Number of Variables"</span>,</span>
+<span id="cb54-7"><a href="#cb54-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">main =</span> <span class="st">"Lasso Variable Selection Over Time"</span></span>
+<span id="cb54-8"><a href="#cb54-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="ps5_writeup_chen_files/figure-html/unnamed-chunk-9-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The Lasso does not keep exactly the same number of series in every training sample. The number of selected variables fluctuates between approximately 15 and 24 over time.</p>
+<p>This suggests that the Lasso’s variable selection is not completely stable. As the training sample changes, the model selects different numbers of predictors. Therefore, the choice of predictors may be sensitive to the sample period.</p>
+</section>
+</section>
+<section id="sparse-vs.-dense" class="level2">
+<h2 class="anchored" data-anchor-id="sparse-vs.-dense">2.5 Sparse vs.&nbsp;Dense</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a>penalized_race <span class="ot">&lt;-</span> <span class="cf">function</span>(target) {</span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a>  d <span class="ot">&lt;-</span> fm <span class="sc">|&gt;</span> <span class="fu">mutate</span>(<span class="at">y_next =</span> <span class="fu">lead</span>(.data[[target]])) <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(y_next))</span>
+<span id="cb55-3"><a href="#cb55-3" aria-hidden="true" tabindex="-1"></a>  X <span class="ot">&lt;-</span> d <span class="sc">|&gt;</span> <span class="fu">select</span>(<span class="sc">-</span>date, <span class="sc">-</span>y_next) <span class="sc">|&gt;</span> <span class="fu">as.matrix</span>()</span>
+<span id="cb55-4"><a href="#cb55-4" aria-hidden="true" tabindex="-1"></a>  y <span class="ot">&lt;-</span> d<span class="sc">$</span>y_next</span>
+<span id="cb55-5"><a href="#cb55-5" aria-hidden="true" tabindex="-1"></a>  own <span class="ot">&lt;-</span> X[, target]</span>
+<span id="cb55-6"><a href="#cb55-6" aria-hidden="true" tabindex="-1"></a>  train <span class="ot">&lt;-</span> d<span class="sc">$</span>date <span class="sc">&lt;</span> <span class="fu">as.Date</span>(<span class="st">"1979-12-01"</span>)</span>
+<span id="cb55-7"><a href="#cb55-7" aria-hidden="true" tabindex="-1"></a>  val   <span class="ot">&lt;-</span> d<span class="sc">$</span>date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"1979-12-01"</span>) <span class="sc">&amp;</span> d<span class="sc">$</span>date <span class="sc">&lt;</span> <span class="fu">as.Date</span>(<span class="st">"1989-12-01"</span>)</span>
+<span id="cb55-8"><a href="#cb55-8" aria-hidden="true" tabindex="-1"></a>  lam <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="at">ridge =</span> <span class="dv">0</span>, <span class="at">lasso =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span>            <span class="co"># choose lambda on the validation sample</span></span>
+<span id="cb55-9"><a href="#cb55-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">map_dbl</span>(<span class="cf">function</span>(a) {</span>
+<span id="cb55-10"><a href="#cb55-10" aria-hidden="true" tabindex="-1"></a>      f <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(X[train, ], y[train], <span class="at">alpha =</span> a, <span class="at">lambda =</span> grid)</span>
+<span id="cb55-11"><a href="#cb55-11" aria-hidden="true" tabindex="-1"></a>      grid[<span class="fu">which.min</span>(<span class="fu">colMeans</span>((y[val] <span class="sc">-</span> <span class="fu">predict</span>(f, X[val, ]))<span class="sc">^</span><span class="dv">2</span>))]</span>
+<span id="cb55-12"><a href="#cb55-12" aria-hidden="true" tabindex="-1"></a>    })</span>
+<span id="cb55-13"><a href="#cb55-13" aria-hidden="true" tabindex="-1"></a>  origins <span class="ot">&lt;-</span> <span class="fu">which</span>(d<span class="sc">$</span>date <span class="sc">&gt;=</span> <span class="fu">as.Date</span>(<span class="st">"1989-12-01"</span>))</span>
+<span id="cb55-14"><a href="#cb55-14" aria-hidden="true" tabindex="-1"></a>  e_ar <span class="ot">&lt;-</span> e_ridge <span class="ot">&lt;-</span> e_lasso <span class="ot">&lt;-</span> <span class="fu">numeric</span>(<span class="fu">length</span>(origins))</span>
+<span id="cb55-15"><a href="#cb55-15" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (j <span class="cf">in</span> <span class="fu">seq_along</span>(origins)) {</span>
+<span id="cb55-16"><a href="#cb55-16" aria-hidden="true" tabindex="-1"></a>    T <span class="ot">&lt;-</span> origins[j]</span>
+<span id="cb55-17"><a href="#cb55-17" aria-hidden="true" tabindex="-1"></a>    tr <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span>(T <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb55-18"><a href="#cb55-18" aria-hidden="true" tabindex="-1"></a>    e_ar[j] <span class="ot">&lt;-</span> y[T] <span class="sc">-</span> <span class="fu">sum</span>(<span class="fu">coef</span>(<span class="fu">lm</span>(y[tr] <span class="sc">~</span> own[tr])) <span class="sc">*</span> <span class="fu">c</span>(<span class="dv">1</span>, own[T]))</span>
+<span id="cb55-19"><a href="#cb55-19" aria-hidden="true" tabindex="-1"></a>    f_r <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(X[tr, ], y[tr], <span class="at">alpha =</span> <span class="dv">0</span>, <span class="at">lambda =</span> grid)</span>
+<span id="cb55-20"><a href="#cb55-20" aria-hidden="true" tabindex="-1"></a>    f_l <span class="ot">&lt;-</span> <span class="fu">glmnet</span>(X[tr, ], y[tr], <span class="at">alpha =</span> <span class="dv">1</span>, <span class="at">lambda =</span> grid)</span>
+<span id="cb55-21"><a href="#cb55-21" aria-hidden="true" tabindex="-1"></a>    e_ridge[j] <span class="ot">&lt;-</span> y[T] <span class="sc">-</span> <span class="fu">predict</span>(f_r, X[T, ], <span class="at">s =</span> lam[<span class="st">"ridge"</span>])</span>
+<span id="cb55-22"><a href="#cb55-22" aria-hidden="true" tabindex="-1"></a>    e_lasso[j] <span class="ot">&lt;-</span> y[T] <span class="sc">-</span> <span class="fu">predict</span>(f_l, X[T, ], <span class="at">s =</span> lam[<span class="st">"lasso"</span>])</span>
+<span id="cb55-23"><a href="#cb55-23" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb55-24"><a href="#cb55-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tibble</span>(target,</span>
+<span id="cb55-25"><a href="#cb55-25" aria-hidden="true" tabindex="-1"></a>         <span class="at">RMSE_AR =</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>(e_ar<span class="sc">^</span><span class="dv">2</span>)),</span>
+<span id="cb55-26"><a href="#cb55-26" aria-hidden="true" tabindex="-1"></a>         <span class="at">RMSE_ridge =</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>(e_ridge<span class="sc">^</span><span class="dv">2</span>)),</span>
+<span id="cb55-27"><a href="#cb55-27" aria-hidden="true" tabindex="-1"></a>         <span class="at">RMSE_lasso =</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>(e_lasso<span class="sc">^</span><span class="dv">2</span>)))</span>
+<span id="cb55-28"><a href="#cb55-28" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb55-29"><a href="#cb55-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb55-30"><a href="#cb55-30" aria-hidden="true" tabindex="-1"></a><span class="fu">penalized_race</span>(<span class="st">"UNRATE"</span>)    </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 4
+  target RMSE_AR RMSE_ridge RMSE_lasso
+  &lt;chr&gt;    &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;
+1 UNRATE   0.152      0.144      0.136</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="fu">penalized_race</span>(<span class="st">"HOUST"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 1 × 4
+  target RMSE_AR RMSE_ridge RMSE_lasso
+  &lt;chr&gt;    &lt;dbl&gt;      &lt;dbl&gt;      &lt;dbl&gt;
+1 HOUST   0.0765      0.102     0.0761</code></pre>
+</div>
+</div>
+<p>The Lasso performs slightly better than AR(1), while Ridge performs considerably worse for housing starts. The RMSE is 0.0761 for Lasso, 0.0765 for AR(1), and 0.102 for Ridge.</p>
+<p>Housing starts is a sparse prediction problem because its own current value is a very strong predictor of next month’s value. Ridge shrinks the coefficients of all predictors, including this important predictor, which can reduce its predictive power. In contrast, Lasso can retain the important predictor while setting the coefficients of less useful predictors to zero. AR(1) also performs well because it directly uses the previous value of housing starts. Therefore, Lasso and AR(1) outperform Ridge in this case.</p>
+</section>
+<section id="a-data-preparation" class="level2">
+<h2 class="anchored" data-anchor-id="a-data-preparation">3.1a Data preparation</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a>elec <span class="ot">&lt;-</span> vic_elec <span class="sc">|&gt;</span></span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">index_by</span>(<span class="at">Date =</span> <span class="fu">as_date</span>(Time)) <span class="sc">|&gt;</span></span>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">Peak =</span> <span class="fu">max</span>(Demand) <span class="sc">/</span> <span class="fl">1e3</span>,          <span class="co"># peak half-hourly demand (GW)</span></span>
+<span id="cb59-4"><a href="#cb59-4" aria-hidden="true" tabindex="-1"></a>            <span class="at">Temp =</span> <span class="fu">max</span>(Temperature),           <span class="co"># daily max temperature (C)</span></span>
+<span id="cb59-5"><a href="#cb59-5" aria-hidden="true" tabindex="-1"></a>            <span class="at">Holiday =</span> <span class="fu">any</span>(Holiday)) <span class="sc">|&gt;</span></span>
+<span id="cb59-6"><a href="#cb59-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">Day =</span> <span class="fu">wday</span>(Date, <span class="at">label =</span> <span class="cn">TRUE</span>),       <span class="co"># day of the week</span></span>
+<span id="cb59-7"><a href="#cb59-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">Lag1 =</span> <span class="fu">lag</span>(Peak, <span class="dv">1</span>),                  <span class="co"># yesterday's peak</span></span>
+<span id="cb59-8"><a href="#cb59-8" aria-hidden="true" tabindex="-1"></a>         <span class="at">Lag7 =</span> <span class="fu">lag</span>(Peak, <span class="dv">7</span>),                  <span class="co"># peak one week ago</span></span>
+<span id="cb59-9"><a href="#cb59-9" aria-hidden="true" tabindex="-1"></a>         <span class="at">TempLag1 =</span> <span class="fu">lag</span>(Temp, <span class="dv">1</span>)) <span class="sc">|&gt;</span>           <span class="co"># yesterday's max temperature</span></span>
+<span id="cb59-10"><a href="#cb59-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(Lag7)) <span class="sc">|&gt;</span></span>
+<span id="cb59-11"><a href="#cb59-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as_tibble</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="b-scatter-plot-peak-demand-vs.-temperature" class="level3">
+<h3 class="anchored" data-anchor-id="b-scatter-plot-peak-demand-vs.-temperature">3.1b Scatter Plot: Peak Demand vs.&nbsp;Temperature</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="#cb60-1" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(</span>
+<span id="cb60-2"><a href="#cb60-2" aria-hidden="true" tabindex="-1"></a>  elec<span class="sc">$</span>Temp,</span>
+<span id="cb60-3"><a href="#cb60-3" aria-hidden="true" tabindex="-1"></a>  elec<span class="sc">$</span>Peak,</span>
+<span id="cb60-4"><a href="#cb60-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">main =</span> <span class="st">"Daily Peak Electricity Demand vs. Temperature"</span>,</span>
+<span id="cb60-5"><a href="#cb60-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">xlab =</span> <span class="st">"Maximum Daily Temperature (C)"</span>,</span>
+<span id="cb60-6"><a href="#cb60-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">ylab =</span> <span class="st">"Peak Electricity Demand (GW)"</span>,</span>
+<span id="cb60-7"><a href="#cb60-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">pch =</span> <span class="dv">16</span></span>
+<span id="cb60-8"><a href="#cb60-8" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="ps5_writeup_chen_files/figure-html/unnamed-chunk-12-1.png" class="img-fluid figure-img" width="672"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The scatter plot shows an approximately U-shaped relationship between maximum daily temperature and peak electricity demand. When temperatures are low, electricity demand is relatively high. As temperatures increase, peak demand generally decreases, reaching its lowest level at moderate temperatures. However, when temperatures become high, electricity demand increases significantly.</p>
+<p>This pattern can be explained by heating and cooling needs. During cold days, people use more electricity for heating, while during hot days, they use more electricity for air conditioning. At moderate temperatures, less heating and cooling are needed, resulting in lower peak electricity demand.</p>
+</section>
+</section>
+<section id="tune-boosting-on-a-validation-sample" class="level2">
+<h2 class="anchored" data-anchor-id="tune-boosting-on-a-validation-sample">3.2. Tune Boosting on a Validation Sample</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a>features <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"Day"</span>, <span class="st">"Holiday"</span>, <span class="st">"Temp"</span>, <span class="st">"Lag1"</span>, <span class="st">"Lag7"</span>)</span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a>fit_xgb <span class="ot">&lt;-</span> <span class="cf">function</span>(d, depth, eta, rounds) {</span>
+<span id="cb61-4"><a href="#cb61-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">xgboost</span>(<span class="at">x =</span> d[features], <span class="at">y =</span> d<span class="sc">$</span>Peak, <span class="at">nrounds =</span> rounds, <span class="at">max_depth =</span> depth,</span>
+<span id="cb61-5"><a href="#cb61-5" aria-hidden="true" tabindex="-1"></a>          <span class="at">learning_rate =</span> eta, <span class="at">nthreads =</span> <span class="dv">1</span>, <span class="at">seed =</span> <span class="dv">422</span>)</span>
+<span id="cb61-6"><a href="#cb61-6" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb61-7"><a href="#cb61-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb61-8"><a href="#cb61-8" aria-hidden="true" tabindex="-1"></a>tr <span class="ot">&lt;-</span> <span class="fu">filter</span>(elec, <span class="fu">year</span>(Date) <span class="sc">==</span> <span class="dv">2012</span>)</span>
+<span id="cb61-9"><a href="#cb61-9" aria-hidden="true" tabindex="-1"></a>va <span class="ot">&lt;-</span> <span class="fu">filter</span>(elec, <span class="fu">year</span>(Date) <span class="sc">==</span> <span class="dv">2013</span>)</span>
+<span id="cb61-10"><a href="#cb61-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb61-11"><a href="#cb61-11" aria-hidden="true" tabindex="-1"></a>xgb_grid <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">depth =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">4</span>, <span class="dv">6</span>), <span class="at">eta =</span> <span class="fu">c</span>(<span class="fl">0.05</span>, <span class="fl">0.3</span>), <span class="at">rounds =</span> <span class="fu">c</span>(<span class="dv">100</span>, <span class="dv">500</span>))</span>
+<span id="cb61-12"><a href="#cb61-12" aria-hidden="true" tabindex="-1"></a>xgb_grid<span class="sc">$</span>val_rmse <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb61-13"><a href="#cb61-13" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(xgb_grid)) {</span>
+<span id="cb61-14"><a href="#cb61-14" aria-hidden="true" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">fit_xgb</span>(tr, xgb_grid<span class="sc">$</span>depth[i], xgb_grid<span class="sc">$</span>eta[i], xgb_grid<span class="sc">$</span>rounds[i])</span>
+<span id="cb61-15"><a href="#cb61-15" aria-hidden="true" tabindex="-1"></a>  xgb_grid<span class="sc">$</span>val_rmse[i] <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>((va<span class="sc">$</span>Peak <span class="sc">-</span> <span class="fu">predict</span>(m, va[features]))<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb61-16"><a href="#cb61-16" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb61-17"><a href="#cb61-17" aria-hidden="true" tabindex="-1"></a>xgb_grid <span class="ot">&lt;-</span> <span class="fu">arrange</span>(xgb_grid, val_rmse)</span>
+<span id="cb61-18"><a href="#cb61-18" aria-hidden="true" tabindex="-1"></a>xgb_grid</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 12 × 4
+   depth   eta rounds val_rmse
+   &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt;    &lt;dbl&gt;
+ 1     2  0.3     100    0.315
+ 2     2  0.05    500    0.320
+ 3     4  0.3     100    0.342
+ 4     4  0.3     500    0.344
+ 5     2  0.3     500    0.345
+ 6     4  0.05    500    0.351
+ 7     4  0.05    100    0.355
+ 8     6  0.05    500    0.363
+ 9     6  0.05    100    0.365
+10     2  0.05    100    0.365
+11     6  0.3     100    0.369
+12     6  0.3     500    0.369</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a>best <span class="ot">&lt;-</span> xgb_grid[<span class="dv">1</span>, ]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="tune-boosting-on-a-validation-sample-1" class="level3">
+<h3 class="anchored" data-anchor-id="tune-boosting-on-a-validation-sample-1">3.2 Tune Boosting on a Validation Sample</h3>
+<p>I trained the boosting model using the 2012 data and evaluated its performance on the 2013 validation sample. I tested 12 combinations of tuning parameters, including three tree depths (2, 4, and 6), two learning rates (0.05 and 0.3), and two numbers of trees (100 and 500).</p>
+<p>The best combination was a tree depth of 2, a learning rate of 0.3, and 100 trees, with a validation RMSE of 0.315.</p>
+<p>The results suggest that deeper trees perform worse than shallow trees in this exercise. The minimum validation RMSE increases from 0.315 for depth 2 to 0.342 for depth 4 and 0.363 for depth 6. This suggests that deeper trees may overfit the training data and perform less accurately on the validation sample.</p>
+</section>
+</section>
+<section id="the-horse-race-1" class="level2">
+<h2 class="anchored" data-anchor-id="the-horse-race-1">3.3. The Horse Race</h2>
+<section id="a-1" class="level3">
+<h3 class="anchored" data-anchor-id="a-1">3.3a</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb64"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb64-1"><a href="#cb64-1" aria-hidden="true" tabindex="-1"></a>test_dates <span class="ot">&lt;-</span> elec<span class="sc">$</span>Date[<span class="fu">year</span>(elec<span class="sc">$</span>Date) <span class="sc">==</span> <span class="dv">2014</span>]</span>
+<span id="cb64-2"><a href="#cb64-2" aria-hidden="true" tabindex="-1"></a>refit_dates <span class="ot">&lt;-</span> test_dates[<span class="fu">seq</span>(<span class="dv">1</span>, <span class="fu">length</span>(test_dates), <span class="at">by =</span> <span class="dv">28</span>)]</span>
+<span id="cb64-3"><a href="#cb64-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb64-4"><a href="#cb64-4" aria-hidden="true" tabindex="-1"></a>elec_fc <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb64-5"><a href="#cb64-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">seq_along</span>(refit_dates)) {</span>
+<span id="cb64-6"><a href="#cb64-6" aria-hidden="true" tabindex="-1"></a>  start <span class="ot">&lt;-</span> refit_dates[k]</span>
+<span id="cb64-7"><a href="#cb64-7" aria-hidden="true" tabindex="-1"></a>  end <span class="ot">&lt;-</span> <span class="cf">if</span> (k <span class="sc">&lt;</span> <span class="fu">length</span>(refit_dates)) refit_dates[k <span class="sc">+</span> <span class="dv">1</span>] <span class="sc">-</span> <span class="dv">1</span> <span class="cf">else</span> <span class="fu">max</span>(elec<span class="sc">$</span>Date)</span>
+<span id="cb64-8"><a href="#cb64-8" aria-hidden="true" tabindex="-1"></a>  train <span class="ot">&lt;-</span> <span class="fu">filter</span>(elec, Date <span class="sc">&lt;</span> start)</span>
+<span id="cb64-9"><a href="#cb64-9" aria-hidden="true" tabindex="-1"></a>  test <span class="ot">&lt;-</span> <span class="fu">filter</span>(elec, Date <span class="sc">&gt;=</span> start, Date <span class="sc">&lt;=</span> end)</span>
+<span id="cb64-10"><a href="#cb64-10" aria-hidden="true" tabindex="-1"></a>  m_lin  <span class="ot">&lt;-</span> <span class="fu">lm</span>(Peak <span class="sc">~</span> Day <span class="sc">+</span> Holiday <span class="sc">+</span> Temp <span class="sc">+</span> Lag1 <span class="sc">+</span> Lag7, <span class="at">data =</span> train)</span>
+<span id="cb64-11"><a href="#cb64-11" aria-hidden="true" tabindex="-1"></a>  m_quad <span class="ot">&lt;-</span> <span class="fu">lm</span>(Peak <span class="sc">~</span> Day <span class="sc">+</span> Holiday <span class="sc">+</span> Temp <span class="sc">+</span> <span class="fu">I</span>(Temp<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> Lag1 <span class="sc">+</span> Lag7, <span class="at">data =</span> train)</span>
+<span id="cb64-12"><a href="#cb64-12" aria-hidden="true" tabindex="-1"></a>  m_rf   <span class="ot">&lt;-</span> <span class="fu">ranger</span>(Peak <span class="sc">~</span> Day <span class="sc">+</span> Holiday <span class="sc">+</span> Temp <span class="sc">+</span> Lag1 <span class="sc">+</span> Lag7, <span class="at">data =</span> train, <span class="at">seed =</span> <span class="dv">422</span>)</span>
+<span id="cb64-13"><a href="#cb64-13" aria-hidden="true" tabindex="-1"></a>  m_xgb  <span class="ot">&lt;-</span> <span class="fu">fit_xgb</span>(train, best<span class="sc">$</span>depth, best<span class="sc">$</span>eta, best<span class="sc">$</span>rounds)</span>
+<span id="cb64-14"><a href="#cb64-14" aria-hidden="true" tabindex="-1"></a>  elec_fc <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(elec_fc, <span class="fu">tibble</span>(</span>
+<span id="cb64-15"><a href="#cb64-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">Date =</span> test<span class="sc">$</span>Date, <span class="at">Actual =</span> test<span class="sc">$</span>Peak,</span>
+<span id="cb64-16"><a href="#cb64-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">srw =</span> test<span class="sc">$</span>Lag7,</span>
+<span id="cb64-17"><a href="#cb64-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">linear =</span> <span class="fu">predict</span>(m_lin, test),</span>
+<span id="cb64-18"><a href="#cb64-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">quadratic =</span> <span class="fu">predict</span>(m_quad, test),</span>
+<span id="cb64-19"><a href="#cb64-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">forest =</span> <span class="fu">predict</span>(m_rf, test)<span class="sc">$</span>predictions,</span>
+<span id="cb64-20"><a href="#cb64-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">boosting =</span> <span class="fu">predict</span>(m_xgb, test[features])))</span>
+<span id="cb64-21"><a href="#cb64-21" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb64-22"><a href="#cb64-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb64-23"><a href="#cb64-23" aria-hidden="true" tabindex="-1"></a>elec_accuracy <span class="ot">&lt;-</span> <span class="cf">function</span>(fc) {</span>
+<span id="cb64-24"><a href="#cb64-24" aria-hidden="true" tabindex="-1"></a>  fc <span class="sc">|&gt;</span></span>
+<span id="cb64-25"><a href="#cb64-25" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pivot_longer</span>(<span class="sc">-</span><span class="fu">c</span>(Date, Actual), <span class="at">names_to =</span> <span class="st">"Model"</span>, <span class="at">values_to =</span> <span class="st">"Forecast"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb64-26"><a href="#cb64-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(Model) <span class="sc">|&gt;</span></span>
+<span id="cb64-27"><a href="#cb64-27" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="at">RMSE =</span> <span class="fu">sqrt</span>(<span class="fu">mean</span>((Actual <span class="sc">-</span> Forecast)<span class="sc">^</span><span class="dv">2</span>)),</span>
+<span id="cb64-28"><a href="#cb64-28" aria-hidden="true" tabindex="-1"></a>              <span class="at">MAE =</span> <span class="fu">mean</span>(<span class="fu">abs</span>(Actual <span class="sc">-</span> Forecast))) <span class="sc">|&gt;</span></span>
+<span id="cb64-29"><a href="#cb64-29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">arrange</span>(RMSE)</span>
+<span id="cb64-30"><a href="#cb64-30" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb64-31"><a href="#cb64-31" aria-hidden="true" tabindex="-1"></a><span class="fu">elec_accuracy</span>(elec_fc)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 3
+  Model      RMSE   MAE
+  &lt;chr&gt;     &lt;dbl&gt; &lt;dbl&gt;
+1 boosting  0.318 0.217
+2 quadratic 0.337 0.226
+3 forest    0.341 0.228
+4 linear    0.489 0.336
+5 srw       0.862 0.497</code></pre>
+</div>
+</div>
+<p>Boosting performs best for peak daily demand, with the lowest RMSE (0.318) and MAE (0.217), followed by quadratic regression, random forest, linear regression, and seasonal random walk.</p>
+<p>The results are very similar to what we found for total daily demand in class. The only difference in the ranking is that boosting ranks first instead of quadratic regression. The other three models have the same rankings. In both cases, models that capture nonlinear relationships perform better than linear regression and seasonal random walk. This suggests that capturing the nonlinear relationship between temperature and electricity demand is important for forecasting.</p>
+</section>
+<section id="b" class="level3">
+<h3 class="anchored" data-anchor-id="b">3.3b</h3>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb66"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb66-1"><a href="#cb66-1" aria-hidden="true" tabindex="-1"></a><span class="fu">max</span>(elec<span class="sc">$</span>Peak[<span class="fu">year</span>(elec<span class="sc">$</span>Date) <span class="sc">&lt;=</span> <span class="dv">2013</span>])</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 8.897406</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>elec_fc <span class="sc">|&gt;</span> <span class="fu">filter</span>(Actual <span class="sc">&gt;</span> <span class="fu">max</span>(elec<span class="sc">$</span>Peak[<span class="fu">year</span>(elec<span class="sc">$</span>Date) <span class="sc">&lt;=</span> <span class="dv">2013</span>]))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 5 × 7
+  Date       Actual   srw linear quadratic forest boosting
+  &lt;date&gt;      &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt;     &lt;dbl&gt;  &lt;dbl&gt;    &lt;dbl&gt;
+1 2014-01-14   9.11  4.60   7.05      9.72   7.67     8.68
+2 2014-01-15   9.18  5.00   8.37     10.2    7.93     8.34
+3 2014-01-16   9.35  5.97   8.60     10.9    7.93     8.37
+4 2014-01-17   9.28  7.04   8.64     10.9    7.88     8.19
+5 2014-01-28   9.22  5.25   6.78      9.22   8.03     8.52</code></pre>
+</div>
+</div>
+<p>The largest peak in the training data was 8.897 GW. There were five days in 2014 when actual peak demand exceeded this value: January 14, 15, 16, 17, and 28.</p>
+<p>Both random forest and boosting underestimated peak demand on all five days. Quadratic regression was able to predict values above the historical maximum, although it sometimes overestimated demand.</p>
+<p>This is because tree-based models are generally poor at extrapolation, while quadratic regression can extrapolate beyond the range of the training data.</p>
+<p>This matters to a grid operator because underestimating extreme electricity demand may lead to insufficient power supply and increase the risk of blackouts.</p>
+</section>
+</section>
+<section id="feature-engineering-yesterdays-temperature" class="level2">
+<h2 class="anchored" data-anchor-id="feature-engineering-yesterdays-temperature">3.4 Feature Engineering: Yesterday’s Temperature</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a>features2 <span class="ot">&lt;-</span> <span class="fu">c</span>(features, <span class="st">"TempLag1"</span>)       <span class="co"># add yesterday's temperature</span></span>
+<span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb70-3"><a href="#cb70-3" aria-hidden="true" tabindex="-1"></a>elec_fc2 <span class="ot">&lt;-</span> <span class="cn">NULL</span></span>
+<span id="cb70-4"><a href="#cb70-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (k <span class="cf">in</span> <span class="fu">seq_along</span>(refit_dates)) {</span>
+<span id="cb70-5"><a href="#cb70-5" aria-hidden="true" tabindex="-1"></a>  start <span class="ot">&lt;-</span> refit_dates[k]</span>
+<span id="cb70-6"><a href="#cb70-6" aria-hidden="true" tabindex="-1"></a>  end <span class="ot">&lt;-</span> <span class="cf">if</span> (k <span class="sc">&lt;</span> <span class="fu">length</span>(refit_dates)) refit_dates[k <span class="sc">+</span> <span class="dv">1</span>] <span class="sc">-</span> <span class="dv">1</span> <span class="cf">else</span> <span class="fu">max</span>(elec<span class="sc">$</span>Date)</span>
+<span id="cb70-7"><a href="#cb70-7" aria-hidden="true" tabindex="-1"></a>  train <span class="ot">&lt;-</span> <span class="fu">filter</span>(elec, Date <span class="sc">&lt;</span> start)</span>
+<span id="cb70-8"><a href="#cb70-8" aria-hidden="true" tabindex="-1"></a>  test <span class="ot">&lt;-</span> <span class="fu">filter</span>(elec, Date <span class="sc">&gt;=</span> start, Date <span class="sc">&lt;=</span> end)</span>
+<span id="cb70-9"><a href="#cb70-9" aria-hidden="true" tabindex="-1"></a>  m_quad2 <span class="ot">&lt;-</span> <span class="fu">lm</span>(Peak <span class="sc">~</span> Day <span class="sc">+</span> Holiday <span class="sc">+</span> Temp <span class="sc">+</span> <span class="fu">I</span>(Temp<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span> TempLag1 <span class="sc">+</span> <span class="fu">I</span>(TempLag1<span class="sc">^</span><span class="dv">2</span>) <span class="sc">+</span></span>
+<span id="cb70-10"><a href="#cb70-10" aria-hidden="true" tabindex="-1"></a>                  Lag1 <span class="sc">+</span> Lag7, <span class="at">data =</span> train)</span>
+<span id="cb70-11"><a href="#cb70-11" aria-hidden="true" tabindex="-1"></a>  m_xgb2 <span class="ot">&lt;-</span> <span class="fu">xgboost</span>(<span class="at">x =</span> train[features2], <span class="at">y =</span> train<span class="sc">$</span>Peak, <span class="at">nrounds =</span> best<span class="sc">$</span>rounds,</span>
+<span id="cb70-12"><a href="#cb70-12" aria-hidden="true" tabindex="-1"></a>                    <span class="at">max_depth =</span> best<span class="sc">$</span>depth, <span class="at">learning_rate =</span> best<span class="sc">$</span>eta,</span>
+<span id="cb70-13"><a href="#cb70-13" aria-hidden="true" tabindex="-1"></a>                    <span class="at">nthreads =</span> <span class="dv">1</span>, <span class="at">seed =</span> <span class="dv">422</span>)</span>
+<span id="cb70-14"><a href="#cb70-14" aria-hidden="true" tabindex="-1"></a>  elec_fc2 <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(elec_fc2, <span class="fu">tibble</span>(</span>
+<span id="cb70-15"><a href="#cb70-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">Date =</span> test<span class="sc">$</span>Date, <span class="at">Actual =</span> test<span class="sc">$</span>Peak,</span>
+<span id="cb70-16"><a href="#cb70-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">quadratic_templag =</span> <span class="fu">predict</span>(m_quad2, test),</span>
+<span id="cb70-17"><a href="#cb70-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">boosting_templag =</span> <span class="fu">predict</span>(m_xgb2, test[features2])))</span>
+<span id="cb70-18"><a href="#cb70-18" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb70-19"><a href="#cb70-19" aria-hidden="true" tabindex="-1"></a><span class="fu">elec_accuracy</span>(elec_fc2)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 3
+  Model              RMSE   MAE
+  &lt;chr&gt;             &lt;dbl&gt; &lt;dbl&gt;
+1 quadratic_templag 0.272 0.191
+2 boosting_templag  0.300 0.206</code></pre>
+</div>
+</div>
+<p>Adding yesterday’s temperature improves both models. The RMSE of quadratic regression decreases from 0.337 to 0.272, an improvement of approximately 19.3%, while the RMSE of boosting decreases from 0.318 to 0.300, an improvement of approximately 5.7%.</p>
+<p>Quadratic regression is now the best overall model, with the lowest RMSE and MAE.</p>
+<p>This suggests that feature engineering can be more important than choosing a more complex model. A simpler model with better features can outperform a more sophisticated model.</p>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
